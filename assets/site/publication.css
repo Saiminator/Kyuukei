@@ -10,3 +10,26 @@
 .news-article .post-content { overflow-wrap: anywhere; }
 .news-article .post-content h2 { font-size: 30px; margin-top: 32px; }
 .news-article .post-content h3 { font-size: 24px; margin-top: 25px; }
+
+/* Size text by its role across the publication pages. */
+:root {
+  --reading-size: 1rem;
+  --control-size: .9375rem;
+  --caption-size: .8125rem;
+  --card-title-size: clamp(1.25rem, 2vw, 1.5rem);
+}
+.option-a .opening-intro, .story-intro p, .news-intro-copy > p,
+.volume-copy .volume-synopsis, .volume-hero-copy .public-synopsis,
+.privacy-policy p, .news-article .post-content p,
+.newsletter-card > p, .newsletter-form-row input { font-size: var(--reading-size); line-height: 1.6; }
+.opening-actions .button, .opening-actions .quiet-link, .site-nav a,
+.newsletter-form-row .button { font-size: var(--control-size); }
+.footer-row, .eyebrow, .product-card .eyebrow, .volume-navigation .volume-nav-label,
+.newsletter-example label, .newsletter-note, .newsletter-example [role="status"],
+.news-date, .privacy-policy .policy-date { font-size: var(--caption-size); }
+.news-row h2, .product-card h3 { font-size: var(--card-title-size); }
+.news-row h2 { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .news-row { grid-template-columns: 4rem minmax(0, 1fr); }
+  .news-row > svg { display: none; }
+}
