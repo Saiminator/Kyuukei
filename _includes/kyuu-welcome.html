@@ -1,0 +1,43 @@
+<dialog id="kyuu-welcome" open aria-labelledby="adoption-title">
+  <img src="{{ '/assets/kyuu-adoption.webp' | relative_url }}" width="600" height="600" alt="Kyuu sitting with Orby floating above her hand">
+  <h2 id="adoption-title">Thanks for adopting a Kyuu!</h2>
+  <p>Despite her appearance, she doesn’t really know what she’s doing, so be sure to take care of her.</p>
+  <p>She’ll become attached to whatever food you give her first, so be careful!</p>
+  <a class="button" href="{{ '/' | relative_url }}" autofocus>Explore Kyuukei</a>
+</dialog>
+<style>
+  #kyuu-welcome {
+    box-sizing: border-box; position: fixed; inset: 0; margin: auto;
+    width: min(28rem, calc(100% - 2rem)); height: fit-content;
+    max-height: calc(100dvh - 2rem); overflow: auto; z-index: 10;
+    padding: clamp(1.25rem, 5vw, 2.5rem); text-align: center;
+    background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+    border-radius: 1rem;
+  }
+  #kyuu-welcome::backdrop { background: rgb(16 13 21 / 80%); }
+  #kyuu-welcome img { display: block; width: min(100%, 16rem, 34dvh); height: auto; margin: 0 auto .75rem; }
+  #kyuu-welcome h2 { font: 500 clamp(1.65rem, 5vw, 2rem)/1.15 Lora, Georgia, serif; margin: 0 0 1rem; }
+  #kyuu-welcome p { font-size: 1rem; line-height: 1.5; margin: .75rem 0; }
+  #kyuu-welcome .button { margin-top: .65rem; }
+  html:has(#kyuu-welcome:modal) { overflow: hidden; }
+</style>
+<script>
+  (() => {
+    const welcome = document.getElementById('kyuu-welcome');
+    if (!welcome.showModal) return;
+    welcome.removeAttribute('open');
+    welcome.showModal();
+    const explore = welcome.querySelector('a');
+    welcome.addEventListener('close', () => {
+      history.replaceState(history.state, '', explore.href);
+      const title = document.querySelector('.series-heading');
+      title.tabIndex = -1;
+      title.focus({preventScroll: true});
+    });
+    explore.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      welcome.close();
+    });
+  })();
+</script>
