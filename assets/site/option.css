@@ -33,19 +33,7 @@
 }
 
 /* Selected 01A: compact title, headshot gallery and full-profile dialog. */
-.option-a .opening-copy .series-heading {
-  font-size: clamp(68px, 7vw, 100px);
-  line-height: 1.1;
-  margin-bottom: 30px;
-}
-.series-heading > span { display: block; }
-.series-heading .series-heading-rest {
-  color: var(--accent);
-  font-size: .53em;
-  line-height: 1.35;
-  letter-spacing: -.045em;
-  margin-top: 9px;
-}
+
 .option-a .opening-intro { max-width: 400px; font-size: 16px; line-height: 1.9; }
 .footer-top { grid-template-columns: 1fr auto; }
 .footer-contact { grid-column: auto; }
@@ -125,8 +113,6 @@
   .character-profile-prose p { font-size: 13px; }
 }
 @media(max-width:600px) {
-  .option-a .opening-copy .series-heading { font-size: clamp(62px,17vw,76px); }
-  .series-heading .series-heading-rest { font-size: clamp(26px,8vw,35px); margin-top: 8px; }
   .option-a .opening-intro { font-size: 14px; }
   .footer-top { grid-template-columns: 1fr; }
   .footer-contact { justify-self: start; }

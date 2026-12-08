@@ -11,11 +11,14 @@
   const attempted = new Set();
   let point = boot.saved ? {...boot.saved} : null;
   let pendingFrame = 0;
+  let lastTarget;
+  let updateState = true;
   let raiseOnRender = false;
 
   const allowed = () => boot.fine.matches && point?.inside && document.visibilityState === 'visible';
   const animated = () => boot.fine.matches && !reduced.matches;
   function hide() {
+    updateState = true;
     root.classList.remove('custom-cursor-active');
     if (cursor.matches(':popover-open')) cursor.hidePopover();
   }
@@ -25,8 +28,7 @@
       sessionStorage.setItem(boot.key, JSON.stringify({x: point.x, y: point.y, state: root.dataset.cursorState || 'default', inside: point.inside, at: Date.now()}));
     } catch (_) {}
   }
-  function stateAtPoint() {
-    const target = document.elementFromPoint(point.x, point.y);
+  function stateFor(target) {
     if (!target) return 'outside';
     if (target.closest('button:disabled,input:disabled,textarea:disabled,select:disabled')) return 'disabled';
     if (target.closest('input,textarea,[contenteditable="true"]')) return 'text';
@@ -36,18 +38,22 @@
   function render() {
     pendingFrame = 0;
     if (!allowed()) { hide(); return; }
-    const state = stateAtPoint();
-    root.dataset.cursorState = state;
+    cursor.style.transform = `translate3d(${point.x - 4}px,${point.y - 4}px,0)`;
+    if (!updateState) return;
+    updateState = false;
+    if (lastTarget === undefined) lastTarget = document.elementFromPoint(point.x, point.y);
+    const state = stateFor(lastTarget);
+    if (root.dataset.cursorState !== state) root.dataset.cursorState = state;
     const ready = staticReady.has(state) || (animated() && gifReady.has(state));
     if (!ready) { hide(); return; }
-    cursor.style.transform = `translate3d(${point.x - 4}px,${point.y - 4}px,0)`;
     // A manual popover stays above modal dialogs without affecting focus or clicks.
     if (raiseOnRender && cursor.matches(':popover-open')) cursor.hidePopover();
     raiseOnRender = false;
     if (!cursor.matches(':popover-open')) cursor.showPopover();
     root.classList.add('custom-cursor-active');
   }
-  function queueRender(raise = false) {
+  function queueRender(raise = false, positionOnly = false) {
+    if (!positionOnly) { lastTarget = undefined; updateState = true; }
     raiseOnRender ||= raise;
     if (!pendingFrame) pendingFrame = requestAnimationFrame(render);
   }
@@ -89,11 +95,16 @@
       hide(); return;
     }
     point = {x: event.clientX, y: event.clientY, inside: true};
-    queueRender();
+    const target = event.target;
+    if (event.buttons || target !== lastTarget) {
+      lastTarget = event.buttons ? undefined : target;
+      updateState = true;
+    }
+    queueRender(false, true);
   }
   document.addEventListener('pointermove', track, {passive: true});
   document.addEventListener('pointerover', track, {passive: true});
-  document.addEventListener('pointerdown', event => { track(event); render(); persist(); }, {passive: true});
+  document.addEventListener('pointerdown', event => { track(event); if (pendingFrame) cancelAnimationFrame(pendingFrame); render(); persist(); }, {passive: true});
   document.documentElement.addEventListener('pointerleave', event => {
     // Page replacement can emit pointerleave at an in-bounds point. Keep that
     // position for navigation; only a real viewport exit clears it.
@@ -104,8 +115,7 @@
   window.addEventListener('pagehide', () => { persist(); if (pendingFrame) cancelAnimationFrame(pendingFrame); pendingFrame = 0; });
   window.addEventListener('pageshow', event => {
     if (event.persisted) point = boot.read() || point;
-    raiseOnRender = true;
-    render();
+    queueRender(true);
   });
   window.addEventListener('blur', hide);
   window.addEventListener('focus', () => queueRender(true));
